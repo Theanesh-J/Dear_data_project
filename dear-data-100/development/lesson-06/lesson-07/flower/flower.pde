@@ -24,7 +24,7 @@ void setup() {
   loadGlassesData();
   outerPetals = new Petal[petalCount];
   for (int i = 0; i < outerPetals.length; i++) {
-    outerPetals[i] = new Petal(170, 290, getFrameColour(i));
+    outerPetals[i] = new Petal(170, 290, getFrameColour(i));//...
   }
 
   int innerPetalCount = petalCount / 2;
