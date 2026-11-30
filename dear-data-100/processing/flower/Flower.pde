@@ -19,6 +19,7 @@ void setup() {
   size(700, 700, P3D);
   colorMode(HSB, 360, 100, 100, 100);
   smooth(8);
+  loadGlassesData();
   //noLoop();
 }
 

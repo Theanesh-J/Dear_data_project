@@ -1,59 +1,73 @@
-void draw3DPetal(float w, float len) {
+class Petal {
+  float w;
+  float len;
+  color petalColour;
 
   int lengthSteps = 24;
   int widthSteps = 12;
+  float bendHeight = 30;
+  float cupDepth = 25;
 
-  float bendHeight = 30; //longitudinal curvature
-  float cupDepth = 25; // widthwise curvature
+  Petal(float w, float len, String frameColour) {
+    this.w = w;
+    this.len = len;
+    this.petalColour = colourFromFrame(frameColour);
+  }
 
-  noStroke();
-  fill(310, 65, 95, 90);
+  void render() {
+    noStroke();
+    fill(petalColour);
 
-  for (int row = 0; row < lengthSteps; row++) {
+    for (int row = 0; row < lengthSteps; row++) {
+      float t1 = row / (float) lengthSteps;
+      float t2 = (row + 1) / (float) lengthSteps;
 
-    float t1 = row / (float) lengthSteps;
-    float t2 = (row + 1) / (float) lengthSteps;
-    //float t3 = (row +1) / (float) lengthSteps;
+      beginShape(QUAD_STRIP);
 
-    beginShape(QUAD_STRIP);
+      for (int col = 0; col <= widthSteps; col++) {
+        float u = map(col, 0, widthSteps, -1, 1);
+        addPetalVertex(t1, u);
+        addPetalVertex(t2, u);
+      }
 
-    for (int col = 0; col <= widthSteps; col++) {
+      endShape();
+    }
+  }
 
-      float u = map(col, 0, widthSteps, -1, 1);
+  void addPetalVertex(float t, float u) {
+    float shape = pow(sin(PI * t), 0.8);
 
-      addPetalVertex(t1, u, w, len, bendHeight, cupDepth);
-      addPetalVertex(t2, u, w, len, bendHeight, cupDepth);
-      //addPetalVertex(t3,u,w,len,bendHeight, cupDepth);
+    float x = u * (w / 2) * shape;
+    float y = -len * t;
+
+    float arch = bendHeight * sin(PI * t);
+    float cup = cupDepth * u * u * sin(PI * t);
+
+    float twist = 12 * u * t;
+    float lean = 18 * sin(PI * t) * t;
+
+    x += lean;
+    float z = arch + cup + twist;
+
+    vertex(x, y, z);
+  }
+
+  color colourFromFrame(String frameColour) {
+    String key = frameColour.trim().toLowerCase();
+
+    if (key.equals("black")) return color(300, 35, 45, 90);
+    if (key.equals("blue")) return color(215, 75, 90, 90);
+    if (key.equals("brown") || key.equals("turtle shell")) return color(25, 65, 55, 90);
+    if (key.equals("gold") || key.equals("yellow")) return color(48, 90, 95, 90);
+    if (key.equals("green")) return color(120, 70, 75, 90);
+    if (key.equals("orange")) return color(30, 90, 95, 90);
+    if (key.equals("pink")) return color(330, 70, 95, 90);
+    if (key.equals("purple")) return color(280, 65, 85, 90);
+    if (key.equals("red")) return color(0, 85, 85, 90);
+    if (key.equals("silver") || key.equals("grey") || key.equals("transparent")) {
+      return color(0, 5, 78, 90);
     }
 
-    endShape();
+    return color(310, 65, 95, 90);
   }
-}
-
-void addPetalVertex(
-  float t, //controls how far along the petal we are
-  float u, // controls which petal we are on
-  float w, //petal width
-  float len, //petal length
-  float bendHeight, //petal long curvature
-  float cupDepth // petal width wise curvature
-  ) {
-
-  float shape = pow(sin(PI * t), 0.8);
-
-  float x = u * (w / 2) * shape;
-  float y = -len * t;
-
-  float arch = bendHeight * sin(PI * t);
-  float cup = cupDepth * u * u * sin(PI * t);
-  
-  //Organic assymmetry
-  float twist= 12 *u*t;  // one edge of the petal gradually rises more tha the other
-  float lean =18* sin(PI *t) * t; //the petal gradually shifts sideways
-  
-  x+=lean;
-
-  float z = arch + cup + twist;
-
-  vertex(x, y, z); 
 }

@@ -1,4 +1,6 @@
-int petalCount=12;
+Petal[] outerPetals;
+Petal[] innerPetals;
+int petalCount=24;
 //float i;
 
 //Flower configuration
@@ -19,6 +21,18 @@ void setup() {
   size(700, 700, P3D);
   colorMode(HSB, 360, 100, 100, 100);
   smooth(8);
+  loadGlassesData();
+  outerPetals = new Petal[petalCount];
+  for (int i = 0; i < outerPetals.length; i++) {
+    outerPetals[i] = new Petal(170, 290, getFrameColour(i));
+  }
+
+  int innerPetalCount = petalCount / 2;
+  innerPetals = new Petal[innerPetalCount];
+  for (int i = 0; i < innerPetals.length; i++) {
+    innerPetals[i] =
+      new Petal(120, 210, getFrameColour(petalCount + i));
+  }
   //noLoop();
 }
 
@@ -46,14 +60,14 @@ void draw() {
 }
 
 /*void drawFlower() {
-  for (int i=0; i< petalCount; i++) {
-
-    float angle= TWO_PI *i/petalCount;
-
-    drawPetal(angle, i, i);
-    drawFlowerCentre();
-  }
-}*/
+ for (int i=0; i< petalCount; i++) {
+ 
+ float angle= TWO_PI *i/petalCount;
+ 
+ drawPetal(angle, i, i);
+ drawFlowerCentre();
+ }
+ }*/
 
 void draw3DFlower() {
 
@@ -67,7 +81,7 @@ void draw3DFlower() {
     rotateZ(angle);
     translate(0, -petalDistance, 0);
     rotateX(radians(petalTilt));
-    draw3DPetal(210, 290);
+    outerPetals[i].render();
     drawFlowerCentre();
     popMatrix();
   }
@@ -83,7 +97,7 @@ void draw3DFlower() {
     rotateZ(angle);
     translate(0, -petalDistance, 18);
     rotateX(radians(petalTilt));
-    draw3DPetal(150, 210);
+    innerPetals[i].render();
     popMatrix();
   }
 }
