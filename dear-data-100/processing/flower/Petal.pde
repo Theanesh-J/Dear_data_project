@@ -55,5 +55,5 @@ void addPetalVertex(
 
   float z = arch + cup + twist;
 
-  vertex(x, y, z);
+  vertex(x, y, z); 
 }
