@@ -1,12 +1,17 @@
 Petal[] outerPetals;
 Petal[] innerPetals;
 int petalCount=24;
+int currentObservation = 0;
 //float i;
 
 //Flower configuration
-float petalLength=600;
+float petalLength=600;//actually use these variables to the ones used in the class calls
 float petalWidth=500;
 float petalDistance=22.5;
+
+//animation variables
+boolean bloomAnimation = true;
+float bloomTime = 0;
 
 //mouse drag sensitivity
 float sensitivityX=0.005;
@@ -24,14 +29,14 @@ void setup() {
   loadGlassesData();
   outerPetals = new Petal[petalCount];
   for (int i = 0; i < outerPetals.length; i++) {
-    outerPetals[i] = new Petal(170, 290, getFrameColour(i));//...
+    outerPetals[i] = new Petal(80, 290, getFrameColour(i));
   }
 
   int innerPetalCount = petalCount / 2;
   innerPetals = new Petal[innerPetalCount];
   for (int i = 0; i < innerPetals.length; i++) {
     innerPetals[i] =
-      new Petal(120, 210, getFrameColour(petalCount + i));
+      new Petal(60, 210, getFrameColour(petalCount + i));
   }
   //noLoop();
 }
@@ -54,6 +59,9 @@ void draw() {
   drawAxes(700);
   popMatrix();
 
+  if (bloomAnimation) {
+    bloomTime += 0.005;
+  }
 
 
   //i++;
@@ -70,9 +78,13 @@ void draw() {
  }*/
 
 void draw3DFlower() {
+  color observationColour =frameColourForObservation(currentObservation);
 
 
   for (int i=0; i<petalCount; i++) {
+    float bloomPulse = bloomAnimation
+      ? map(noise(bloomTime + i * 0.07), 0, 1, -3, 3)
+      : 0;
     float angle =TWO_PI*i/petalCount;
     float petalTilt=-10+5*sin(angle*2);//control how steep the cone of the flower is
 
@@ -80,7 +92,7 @@ void draw3DFlower() {
     pushMatrix();
     rotateZ(angle);
     translate(0, -petalDistance, 0);
-    rotateX(radians(petalTilt));
+    rotateX(radians(petalTilt+bloomPulse));
     outerPetals[i].render();
     drawFlowerCentre();
     popMatrix();
@@ -89,6 +101,9 @@ void draw3DFlower() {
   int innerPetalCount= petalCount/2;
 
   for (int i=0; i< innerPetalCount; i++) {
+    float bloomPulse = bloomAnimation
+      ? map(noise(bloomTime + 10 + i * 0.07), 0, 1, -3, 3)
+      : 0;
     float angle =TWO_PI * i / innerPetalCount + PI/petalCount;
     float petalTilt=-25+3*sin(angle*2);
 
@@ -96,7 +111,7 @@ void draw3DFlower() {
     pushMatrix();
     rotateZ(angle);
     translate(0, -petalDistance, 18);
-    rotateX(radians(petalTilt));
+    rotateX(radians(petalTilt+bloomPulse));
     innerPetals[i].render();
     popMatrix();
   }
@@ -176,7 +191,22 @@ void keyPressed() {
   if (key==' ') {
     axes=!axes;
   }
+  if (key=='b'||key=='B') {
+    bloomAnimation=!bloomAnimation;
+  }
+
+  if (keyCode == RIGHT) {
+    currentObservation = min(
+      currentObservation + 1,
+      glassesData.getRowCount() - 1
+      );
+    printCurrentObservation();
+  } else if (keyCode == LEFT) {
+    currentObservation = max(currentObservation - 1, 0);
+    printCurrentObservation();
+  }
 }
+
 
 void drawAxes(float len) {//change varaible name as len is also flower petal length
   if (!axes) {
