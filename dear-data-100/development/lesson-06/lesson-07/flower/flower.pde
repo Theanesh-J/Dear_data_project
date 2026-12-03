@@ -1,6 +1,6 @@
 Petal[] outerPetals;
 Petal[] innerPetals;
-int petalCount=24;
+int petalCount=22;
 int currentObservation = 0;
 //float i;
 
@@ -38,6 +38,7 @@ void setup() {
     innerPetals[i] =
       new Petal(60, 210, getFrameColour(petalCount + i));
   }
+  updateFlowerColour();
   //noLoop();
 }
 
@@ -78,7 +79,7 @@ void draw() {
  }*/
 
 void draw3DFlower() {
-  color observationColour =frameColourForObservation(currentObservation);
+
 
 
   for (int i=0; i<petalCount; i++) {
@@ -116,6 +117,22 @@ void draw3DFlower() {
     popMatrix();
   }
 }
+
+void updateFlowerColour() {
+  int totalPetals = outerPetals.length + innerPetals.length;
+  int petalIndex = currentObservation % totalPetals;
+  String selectedColour = getFrameColour(currentObservation);
+
+  if (petalIndex < outerPetals.length) {
+    outerPetals[petalIndex].setFrameColour(selectedColour);
+  } else {
+    int innerIndex = petalIndex - outerPetals.length;
+    innerPetals[innerIndex].setFrameColour(selectedColour);
+  }
+}
+
+
+
 
 /*void drawPetal(float angle, int index, int i) {// redundant code used for the 2d petal however salvage the hue properties
  pushMatrix();
@@ -200,9 +217,11 @@ void keyPressed() {
       currentObservation + 1,
       glassesData.getRowCount() - 1
       );
+    updateFlowerColour();
     printCurrentObservation();
   } else if (keyCode == LEFT) {
     currentObservation = max(currentObservation - 1, 0);
+    updateFlowerColour();
     printCurrentObservation();
   }
 }

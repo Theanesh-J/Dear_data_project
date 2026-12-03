@@ -14,6 +14,15 @@ class Petal {
     this.petalColour = colourFromFrame(frameColour);
   }
 
+  void setFrameColour(String frameColour) {
+    petalColour = colourFromFrame(frameColour);
+  }
+
+  void setPetalColour(color newColour) {
+    petalColour = newColour;
+  }
+
+
   void render() {
     noStroke();
     fill(petalColour);
