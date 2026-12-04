@@ -1,10 +1,12 @@
 Table glassesData;
+long[] observationTimes;
 
 void loadGlassesData() {
   glassesData = loadTable(
     "Dear -Data-Glasses - Sheet1-5.csv",
     "header"
     );
+   loadObservationTimes();
 
   println("Observation rows: " + glassesData.getRowCount());
 
@@ -12,7 +14,6 @@ void loadGlassesData() {
     println("First frame colour: " + getFrameColour(0));
   }
 }
-
 String getFrameColour(int rowIndex) {
   TableRow row = glassesData.getRow(rowIndex);
   return row.getString("Colour");
@@ -39,23 +40,23 @@ void printCurrentObservation() {
     + observationValue(currentObservation, "Location")
     );
 }
-color frameColourForObservation(int rowIndex) {
-  String value = getFrameColour(rowIndex).trim().toLowerCase();
 
-  if (value.equals("black")) return color(285, 45, 22, 90);
-  if (value.equals("gold")) return color(48, 80, 90, 90);
-  if (value.equals("turtle shell")) return color(24, 68, 46, 90);
-  if (value.equals("transparent")) return color(190, 8, 90, 45);
-  if (value.equals("silver")) return color(210, 8, 72, 90);
-  if (value.equals("red")) return color(0, 80, 90, 90);
-  if (value.equals("blue")) return color(215, 85, 85, 90);
-  if (value.equals("brown")) return color(25, 75, 48, 90);
-  if (value.equals("yellow")) return color(55, 95, 100, 90);
-  if (value.equals("green")) return color(125, 75, 70, 90);
-  if (value.equals("grey")) return color(0, 0, 58, 90);
-  if (value.equals("purple")) return color(280, 75, 80, 90);
-  if (value.equals("orange")) return color(28, 90, 95, 90);
-  if (value.equals("pink")) return color(330, 65, 95, 90);
+void loadObservationTimes() {
+  observationTimes = new long[glassesData.getRowCount()];
 
-  return color(0, 0, 35, 90); // Other or an unrecognized value
+  SimpleDateFormat parser =
+    new SimpleDateFormat("dd MMM yyyy h:mm a", Locale.ENGLISH);
+  parser.setLenient(false);
+
+  for (int i = 0; i < glassesData.getRowCount(); i++) {
+    String timestamp =
+      observationValue(i, "Date") + " " + observationValue(i, "Time");
+
+    try {
+      observationTimes[i] = parser.parse(timestamp).getTime();
+    } catch (ParseException e) {
+      println("Could not parse timestamp in row " + i + ": " + timestamp);
+      observationTimes[i] = (i == 0) ? 0 : observationTimes[i - 1];
+    }
+  }
 }
