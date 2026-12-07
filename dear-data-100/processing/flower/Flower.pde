@@ -26,7 +26,7 @@ float petalDistance=22.5;
 //animation variables
 boolean bloomAnimation = true;
 float bloomTime = 0;
-float playbackSpeed = 2.0; // 1 = normal; 2 = twice as fast
+float playbackSpeed = 2.0; //   -----------animation speed---------
 
 //mouse drag sensitivity
 float sensitivityX=0.005;
@@ -106,9 +106,7 @@ void draw() {
 
 void draw3DFlower() {
   for (int i = 0; i < visibleOuterPetals; i++) {
-    float bloomPulse = bloomAnimation
-      ? map(noise(bloomTime + i * 0.07), 0, 1, -3, 3)
-      : 0;
+    float bloomPulse = bloomAnimation ? map(noise(bloomTime + i * 0.07), 0, 1, -3, 3): 0;
     float angle =TWO_PI*i/petalCount;
     float petalTilt=-10+5*sin(angle*2);//control how steep the cone of the flower is
 
@@ -152,16 +150,16 @@ void updateFlowerColour() {
   int innerCount = innerPetals.length;
   int totalPetals = innerCount + outerPetals.length;
 
+  String glassType = observationValue(currentObservation, "Type");
+  currentCentreColour = centreColourForType(glassType);
   if (currentObservation < innerCount) {
     innerPetals[currentObservation]
       .setFrameColour(getFrameColour(currentObservation));
-    String glassType = observationValue(currentObservation, "Type");
     currentCentreColour = centreColourForType(glassType);
     visibleInnerPetals = currentObservation + 1;
   } else if (currentObservation < totalPetals) {
     int outerIndex = currentObservation - innerCount;
     outerPetals[outerIndex].setFrameColour(getFrameColour(currentObservation));
-    String glassType = observationValue(currentObservation, "Type");
     currentCentreColour = centreColourForType(glassType);
     visibleOuterPetals = outerIndex + 1;
   } else {
@@ -262,7 +260,7 @@ void drawFlowerCentre() {
 
 
 
-
+// mouse to turn 3d flower
 
 void mouseDragged() {
   rotY+=((mouseX-pmouseX)*sensitivityX);
@@ -277,7 +275,9 @@ void rotateOnZ() {
   }
 }
 
-//code below toggles axes on/off when spacebar is pressed
+//code below toggles axes on/off when spacebar is pressed the ohter key pressed functions within are b for bloom animation
+// and p fpr pause petal generation. BAove this Z is for rotate on z axis
+
 void keyPressed() {
   if (key == ' ') {
     axes = !axes;
@@ -300,7 +300,7 @@ void keyPressed() {
 
 
 
-void drawAxes(float len) {//change varaible name as len is also flower petal length
+void drawAxes(float lenAxes) {
   if (!axes) {
     return;
   }
@@ -311,15 +311,15 @@ void drawAxes(float len) {//change varaible name as len is also flower petal len
 
   // X axis
   stroke(255, 0, 0);
-  line(0, 0, 0, len, 0, 0);
+  line(0, 0, 0, lenAxes, 0, 0);
 
   // Y axis
   stroke(0, 255, 0);
-  line(0, 0, 0, 0, len, 0);
+  line(0, 0, 0, 0, lenAxes, 0);
 
   // Z axis
   stroke(0, 0, 255);
-  line(0, 0, 0, 0, 0, len);
+  line(0, 0, 0, 0, 0, lenAxes);
 
   popStyle();
 }
